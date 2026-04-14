@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Buzz - Results</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; color: #333; }
+        .navbar { background: linear-gradient(135deg, #1a73e8, #0d47a1); color: white; padding: 16px 32px; display: flex; justify-content: space-between; align-items: center; }
+        .navbar h1 { font-size: 24px; }
+        .navbar a { color: white; text-decoration: none; margin-left: 20px; font-size: 14px; }
+        .navbar a:hover { text-decoration: underline; }
+        .container { max-width: 900px; margin: 40px auto; padding: 0 20px; }
+        .card { background: white; border-radius: 12px; padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); margin-bottom: 20px; }
+        .card h2 { margin-bottom: 16px; color: #1a73e8; }
+        .detail-grid { display: grid; grid-template-columns: 160px 1fr; gap: 12px; }
+        .detail-label { font-weight: 600; color: #555; font-size: 14px; }
+        .detail-value { font-size: 14px; }
+        .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+        .badge-approved { background: #e8f5e9; color: #2e7d32; }
+        .badge-revision { background: #fff3e0; color: #e65100; }
+        .badge-incomplete { background: #fce4ec; color: #c62828; }
+        .badge-pending { background: #e3f2fd; color: #1565c0; }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 12px; background: #f5f5f5; font-size: 13px; color: #555; border-bottom: 2px solid #ddd; }
+        td { padding: 12px; border-bottom: 1px solid #eee; font-size: 14px; }
+        tr:hover { background: #fafafa; }
+        a.link { color: #1a73e8; text-decoration: none; }
+        a.link:hover { text-decoration: underline; }
+        .refresh-btn { background: #f5f5f5; border: 1px solid #ddd; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; margin-bottom: 16px; display: inline-block; text-decoration: none; color: #333; }
+        .refresh-btn:hover { background: #eee; }
+        .empty { text-align: center; color: #888; padding: 40px; }
+        .back-link { display: inline-block; margin-bottom: 16px; color: #1a73e8; text-decoration: none; font-size: 14px; }
+        .back-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>Campus Buzz</h1>
+        <div>
+            <a href="/">Submit Event</a>
+            <a href="/results">View Results</a>
+        </div>
+    </div>
+    <div class="container">
+    {% if single %}
+        <a href="/results" class="back-link">&larr; Back to all results</a>
+        {% if record %}
+        <div class="card">
+            <h2>Submission Details</h2>
+            <div class="detail-grid">
+                <div class="detail-label">Submission ID</div>
+                <div class="detail-value" style="font-family: monospace; font-size: 12px;">{{ record.submission_id }}</div>
+                <div class="detail-label">Title</div>
+                <div class="detail-value">{{ record.title or '' }}</div>
+                <div class="detail-label">Description</div>
+                <div class="detail-value">{{ record.description or '' }}</div>
+                <div class="detail-label">Location</div>
+                <div class="detail-value">{{ record.location or '' }}</div>
+                <div class="detail-label">Date</div>
+                <div class="detail-value">{{ record.date or '' }}</div>
+                <div class="detail-label">Organiser</div>
+                <div class="detail-value">{{ record.organiser or '' }}</div>
+                <div class="detail-label">Status</div>
+                <div class="detail-value">
+                    {% if record.status == 'APPROVED' %}
+                        <span class="badge badge-approved">{{ record.status }}</span>
+                    {% elif record.status == 'NEEDS REVISION' %}
+                        <span class="badge badge-revision">{{ record.status }}</span>
+                    {% elif record.status == 'INCOMPLETE' %}
+                        <span class="badge badge-incomplete">{{ record.status }}</span>
+                    {% else %}
+                        <span class="badge badge-pending">{{ record.status }}</span>
+                    {% endif %}
+                </div>
+                <div class="detail-label">Category</div>
+                <div class="detail-value">{{ record.category or '' }}</div>
+                <div class="detail-label">Priority</div>
+                <div class="detail-value">{{ record.priority or '' }}</div>
+                <div class="detail-label">Note</div>
+                <div class="detail-value">{{ record.note or '' }}</div>
+                <div class="detail-label">Submitted At</div>
+                <div class="detail-value">{{ record.created_at or '' }}</div>
+            </div>
+        </div>
+        {% if record.status == 'PENDING' %}
+        <div class="card" style="text-align: center;">
+            <p style="color: #666;">Processing in progress... This page will auto-refresh.</p>
+            <a href="/results/{{ record.submission_id }}" class="refresh-btn">Refresh Now</a>
+        </div>
+        <script>setTimeout(function(){ location.reload(); }, 3000);</script>
+        {% endif %}
+        {% else %}
+        <div class="card empty"><p>Record not found.</p></div>
+        {% endif %}
+    {% else %}
+        <div class="card">
+            <h2>All Submissions</h2>
+            <a href="/results" class="refresh-btn">Refresh</a>
+            {% if records %}
+            <table>
+                <thead>
+                    <tr><th>Title</th><th>Date</th><th>Status</th><th>Category</th><th>Priority</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                {% for r in records %}
+                    <tr>
+                        <td>{{ r.title or '(no title)' }}</td>
+                        <td>{{ r.date or '' }}</td>
+                        <td>
+                            {% if r.status == 'APPROVED' %}<span class="badge badge-approved">{{ r.status }}</span>
+                            {% elif r.status == 'NEEDS REVISION' %}<span class="badge badge-revision">{{ r.status }}</span>
+                            {% elif r.status == 'INCOMPLETE' %}<span class="badge badge-incomplete">{{ r.status }}</span>
+                            {% else %}<span class="badge badge-pending">{{ r.status }}</span>{% endif %}
+                        </td>
+                        <td>{{ r.category or '' }}</td>
+                        <td>{{ r.priority or '' }}</td>
+                        <td><a href="/results/{{ r.submission_id }}" class="link">View</a></td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty"><p>No submissions yet. <a href="/" class="link">Submit an event</a> to get started.</p></div>
+            {% endif %}
+        </div>
+    {% endif %}
+    </div>
+</body>
+</html>

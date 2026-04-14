@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  presentation:
+    build: ./presentation-service
+    container_name: campus-buzz-presentation
+    ports:
+      - "5001:5001"
+    environment:
+      - WORKFLOW_URL=http://workflow:5002
+      - DATA_URL=http://data:5003
+    depends_on:
+      - workflow
+      - data
+    restart: unless-stopped
+
+  workflow:
+    build: ./workflow-service
+    container_name: campus-buzz-workflow
+    ports:
+      - "5002:5002"
+    environment:
+      - DATA_URL=http://data:5003
+      - SNS_TOPIC_ARN=arn:aws:sns:us-east-2:423401346827:campus-buzz-new-submission
+      - AWS_DEFAULT_REGION=us-east-2
+    depends_on:
+      - data
+    restart: unless-stopped
+
+  data:
+    build: ./data-service
+    container_name: campus-buzz-data
+    ports:
+      - "5003:5003"
+    environment:
+      - DYNAMODB_TABLE=campus-buzz-submissions
+      - AWS_DEFAULT_REGION=us-east-2
+    restart: unless-stopped
